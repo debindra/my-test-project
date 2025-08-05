@@ -1,0 +1,110 @@
+<!-- HubSpot Embed Script -->
+<script charset="utf-8" type="text/javascript" src="https://js.hsforms.net/forms/embed/v2.js" defer></script>
+
+<!-- Custom Form -->
+<div id="customForm" class="space-y-4 max-w-md mx-auto p-6">
+  <form id="customHubspotForm" class="space-y-4">
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label for="firstName" class="text-white text-base">First Name</label>
+        <input
+          type="text"
+          id="firstName"
+          name="firstname"
+          placeholder="Your First Name"
+          class="w-full bg-white/10 rounded-lg p-3 text-white placeholder-gray-400"
+          required
+        />
+      </div>
+      <div>
+        <label for="lastName" class="text-white text-base">Last Name</label>
+        <input
+          type="text"
+          id="lastName"
+          name="lastname"
+          placeholder="Your Last Name"
+          class="w-full bg-white/10 rounded-lg p-3 text-white placeholder-gray-400"
+          required
+        />
+      </div>
+    </div>
+    <div>
+      <label for="email" class="text-white text-base">Email</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Your Email"
+        class="w-full bg-white/10 rounded-lg p-3 text-white placeholder-gray-400"
+        required
+      />
+    </div>
+    <p class="text-gray-400 text-xs">
+      By submitting your information, you consent to receive marketing emails,
+      promotions, and other communications from OWL.I.
+    </p>
+    <button
+      id="submitButton"
+      type="submit"
+      class="w-full bg-pink-500 hover:bg-pink-600 text-white rounded-full py-3 font-bold"
+    >
+      Join the Waitlist!
+    </button>
+  </form>
+</div>
+
+<!-- Hidden HubSpot Form Container -->
+<div id="hubspotFormContainer" style="display: none;"></div>
+
+<!-- JavaScript to Handle Form Submission -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const customForm = document.getElementById('customHubspotForm');
+    const submitButton = document.getElementById('submitButton');
+
+    // Wait for HubSpot script to load
+    function initializeForm() {
+      if (window.hbspt) {
+        hbspt.forms.create({
+          region: 'na2', // Matches the embed code
+          portalId: '242621521', // Matches the embed code
+          formId: '8ecf60c6-5b54-4d51-b343-ba861678ea48', // Updated to the correct formId from the screenshot
+          target: '#hubspotFormContainer',
+          onFormReady: function ($form) {
+            customForm.addEventListener('submit', function (event) {
+              event.preventDefault();
+              const firstName = document.getElementById('firstName').value;
+              const lastName = document.getElementById('lastName').value;
+              const email = document.getElementById('email').value;
+              $form.find('input[name="firstname"]').val(firstName);
+              $form.find('input[name="lastname"]').val(lastName);
+              $form.find('input[name="email"]').val(email);
+              submitButton.disabled = true;
+              $form.submit();
+              $form.on('submit', function () {
+                setTimeout(function () {
+                  if ($form.find('input[name="email"]').val() === '') {
+                    alert('Form submitted successfully!');
+                    customForm.reset();
+                  } else {
+                    alert('There was an error submitting the form. Please try again.');
+                  }
+                  submitButton.disabled = false;
+                }, 1000);
+              });
+            });
+          },
+          onFormSubmit: function ($form) {
+            console.log('Submitting form with data:', $form.serialize());
+          },
+          onFormSubmitted: function ($form) {
+            console.log('Form successfully submitted to HubSpot');
+          }
+        });
+      } else {
+        setTimeout(initializeForm, 100); // Retry until hbspt is available
+      }
+    }
+    initializeForm();
+  });
+</script>

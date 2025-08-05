@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Custom Form with HubSpot Integration</title>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Tailwind CSS for styling (used in your form) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HubSpot Form Script -->
+    <!-- <script src="//js.hsforms.net/forms/embed/v2.js"></script> -->
+    <script charset="utf-8" type="text/javascript" src="//js-na2.hsforms.net/forms/embed/v2.js"></script>
+  </head>
+  <body class="bg-gray-900">
+    <!-- Custom Form -->
+    <div id="customForm" class="space-y-4 max-w-md mx-auto p-6">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="firstName" class="text-white text-base">First Name</label>
+          <input
+            type="text"
+            id="firstName"
+            name="firstname"
+            placeholder="Your First Name"
+            class="w-full bg-white/10 rounded-lg p-3 text-white placeholder-gray-400"
+            required
+          />
+        </div>
+        <div>
+          <label for="lastName" class="text-white text-base">Last Name</label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastname"
+            placeholder="Your Last Name"
+            class="w-full bg-white/10 rounded-lg p-3 text-white placeholder-gray-400"
+            required
+          />
+        </div>
+      </div>
+      <div>
+        <label for="email" class="text-white text-base">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Your Email"
+          class="w-full bg-white/10 rounded-lg p-3 text-white placeholder-gray-400"
+          required
+        />
+      </div>
+      <p class="text-gray-400 text-xs">
+        By submitting your information, you consent to receive marketing emails,
+        promotions, and other communications from OWL.I.
+      </p>
+      <button
+        id="submitButton"
+        type="submit"
+        class="w-full bg-pink-500 hover:bg-pink-600 text-white rounded-full py-3 font-bold"
+      >
+        Join the Waitlist!
+      </button>
+    </div>
+
+    <!-- HubSpot Form Container -->
+    <div id="hubspotForm" class="hidden"></div>
+
+    <!-- Initialize HubSpot Form -->
+    <script>
+      // Initialize HubSpot form
+      hbspt.forms.create({
+        region: "na2",
+        portalId: "242621521",
+        formId: "51b163c6-f403-4d48-be58-e0d5e7106e3a",
+        target: "#hubspotForm",
+        onFormReady: function ($form) {
+          console.log("HubSpot form is ready");
+          window.hubspotFormReady = true;
+          window.hubspotForm = $form;
+        },
+        onFormSubmit: function ($form) {
+          console.log("Form submitted successfully");
+          document.getElementById("customForm").reset();
+          alert("Thank you for joining the waitlist!");
+        },
+      });
+    </script>
+
+    <!-- JavaScript to Handle Form Submission -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const customForm = document.getElementById("customForm");
+        const submitButton = document.getElementById("submitButton");
+        const hubspotForm = document.getElementById("hubspotForm");
+        let formSubmissionAttempted = false;
+
+        submitButton.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          // Collect form data
+          const firstName = document.getElementById("firstName").value;
+          const lastName = document.getElementById("lastName").value;
+          const email = document.getElementById("email").value;
+
+          // Basic validation
+          if (!firstName || !lastName || !email) {
+            alert("Please fill out all required fields.");
+            return;
+          }
+
+          // Show the HubSpot form
+          hubspotForm.classList.remove("hidden");
+          formSubmissionAttempted = true;
+
+          // Function to check form readiness and submit
+          function checkAndSubmitForm() {
+            if (window.hubspotFormReady && window.hubspotForm) {
+              try {
+                // Use the stored form reference
+                const form = window.hubspotForm;
+
+                // Set form values using HubSpot's API
+                form.find('input[name="firstname"]').val(firstName).change();
+                form.find('input[name="lastname"]').val(lastName).change();
+                form.find('input[name="email"]').val(email).change();
+
+                // Submit the form
+                form.submit();
+                console.log("Form submission initiated");
+              } catch (error) {
+                console.error("Error submitting form:", error);
+                alert("Error submitting form. Please try again.");
+              }
+            } else {
+              console.log("Form not ready, retrying...");
+              // If form is not ready, wait and try again
+              setTimeout(checkAndSubmitForm, 500);
+            }
+          }
+
+          // Start checking for form readiness
+          checkAndSubmitForm();
+        });
+      });
+    </script>
+  </body>
+</html>
+
